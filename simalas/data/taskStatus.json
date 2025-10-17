@@ -1,0 +1,37 @@
+[
+    {
+        "nim": "240602009",
+        "taskId": 1,
+        "status": "selesai"
+    },
+    {
+        "nim": "240602009",
+        "taskId": 2,
+        "status": "belum"
+    },
+    {
+        "nim": "240602010",
+        "taskId": 1,
+        "status": "selesai"
+    },
+    {
+        "nim": "240602010",
+        "taskId": 2,
+        "status": "selesai"
+    },
+    {
+        "nim": "240602011",
+        "taskId": 1,
+        "status": "belum"
+    },
+    {
+        "nim": "240602011",
+        "taskId": 2,
+        "status": "belum"
+    },
+    {
+        "nim": "240602009",
+        "taskId": 3,
+        "status": "belum"
+    }
+]

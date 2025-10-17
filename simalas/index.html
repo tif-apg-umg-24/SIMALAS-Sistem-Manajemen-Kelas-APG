@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMALAS - Sistem Informasi Manajemen Kelas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+ 
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+ 
+        .navbar-brand {
+            font-weight: bold;
+        }
+ 
+        .page {
+            display: none;
+        }
+ 
+        .page.active {
+            display: block;
+        }
+ 
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            border: none;
+        }
+ 
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: bold;
+        }
+ 
+        .dashboard-card {
+            transition: transform 0.3s;
+        }
+ 
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+ 
+        .task-item, .material-item, .kas-item {
+            border-left: 4px solid var(--primary-color);
+            padding-left: 15px;
+            margin-bottom: 10px;
+        }
+ 
+        .task-overdue {
+            border-left-color: var(--danger-color);
+        }
+ 
+        .task-soon {
+            border-left-color: var(--warning-color);
+        }
+ 
+        .task-completed {
+            border-left-color: var(--success-color);
+        }
+ 
+        .role-badge {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+        }
+ 
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+ 
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+        }
+ 
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            background-color: white;
+        }
+ 
+        .user-info {
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+        }
+ 
+        .deadline-badge {
+            font-size: 0.7rem;
+        }
+ 
+        .submission-link {
+            font-size: 0.85rem;
+            word-break: break-all;
+        }
+ 
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-journal-bookmark-fill me-2"></i>SIMALAS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('dashboard')">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('materi')">Materi</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('tugas')">Tugas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('kas')">Kas Kelas</a>
+                    </li>
+                </ul>
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i><span id="current-user-name">Pengguna</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="showPage('profile')">Profil</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="logout()">Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+ 
+    <!-- Login Page -->
+    <div id="login-page" class="page active">
+        <div class="container">
+            <div class="login-container">
+                <h2 class="text-center mb-4">Login SIMALAS</h2>
+                <form id="login-form">
+                    <div class="mb-3">
+                        <label for="nim" class="form-label">NIM</label>
+                        <input type="text" class="form-control" id="nim" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" required>
+                        <div class="form-text">Password default: mhs123</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Dashboard Page -->
+    <div id="dashboard" class="page">
+        <div class="container mt-4">
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <h2>Dashboard</h2>
+                    <p class="text-muted user-info">Selamat datang, <span id="user-greeting">Pengguna</span></p>
+                </div>
+            </div>
+ 
+            <div class="row">
+                <!-- Materi Terbaru -->
+                <div class="col-md-6">
+                    <div class="card dashboard-card">
+                        <div class="card-header">
+                            <i class="bi bi-file-earmark-text me-2"></i>Materi Terbaru
+                        </div>
+                        <div class="card-body">
+                            <div id="recent-materials">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                            <a href="#" class="btn btn-sm btn-outline-primary mt-2" onclick="showPage('materi')">Lihat Semua Materi</a>
+                        </div>
+                    </div>
+                </div>
+ 
+                <!-- Tugas Mendekati Deadline -->
+                <div class="col-md-6">
+                    <div class="card dashboard-card">
+                        <div class="card-header">
+                            <i class="bi bi-calendar-check me-2"></i>Tugas Mendekati Deadline
+                        </div>
+                        <div class="card-body">
+                            <div id="upcoming-tasks">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                            <a href="#" class="btn btn-sm btn-outline-primary mt-2" onclick="showPage('tugas')">Lihat Semua Tugas</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+ 
+            <div class="row mt-4">
+                <!-- Status Kas -->
+                <div class="col-md-6">
+                    <div class="card dashboard-card">
+                        <div class="card-header">
+                            <i class="bi bi-cash-coin me-2"></i>Status Kas Kelas
+                        </div>
+                        <div class="card-body">
+                            <div id="kas-status">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                            <a href="#" class="btn btn-sm btn-outline-primary mt-2" onclick="showPage('kas')">Lihat Detail Kas</a>
+                        </div>
+                    </div>
+                </div>
+ 
+                <!-- Statistik -->
+                <div class="col-md-6">
+                    <div class="card dashboard-card">
+                        <div class="card-header">
+                            <i class="bi bi-graph-up me-2"></i>Statistik
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <h4 id="completed-tasks-count">0</h4>
+                                    <p class="text-muted">Tugas Selesai</p>
+                                </div>
+                                <div class="col-4">
+                                    <h4 id="pending-tasks-count">0</h4>
+                                    <p class="text-muted">Tugas Tertunda</p>
+                                </div>
+                                <div class="col-4">
+                                    <h4 id="materials-count">0</h4>
+                                    <p class="text-muted">Materi Tersedia</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Materi Page -->
+    <div id="materi" class="page">
+        <div class="container mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Materi Kuliah</h2>
+                <button id="btn-upload-material" class="btn btn-primary" style="display: none;" data-bs-toggle="modal" data-bs-target="#uploadMaterialModal">
+                    <i class="bi bi-upload me-1"></i>Upload Materi
+                </button>
+            </div>
+ 
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-folder2-open me-2"></i>Daftar Materi
+                </div>
+                <div class="card-body">
+                    <div id="materials-list">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Tugas Page -->
+    <div id="tugas" class="page">
+        <div class="container mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Tugas Kuliah</h2>
+                <button id="btn-add-task" class="btn btn-primary" style="display: none;" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+                    <i class="bi bi-plus-circle me-1"></i>Tambah Tugas
+                </button>
+            </div>
+ 
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-list-task me-2"></i>Daftar Tugas
+                </div>
+                <div class="card-body">
+                    <div id="tasks-list">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Kas Kelas Page -->
+    <div id="kas" class="page">
+        <div class="container mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Kas Kelas</h2>
+                <button id="btn-manage-kas" class="btn btn-primary" style="display: none;" data-bs-toggle="modal" data-bs-target="#manageKasModal">
+                    <i class="bi bi-pencil-square me-1"></i>Kelola Kas
+                </button>
+            </div>
+ 
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-cash-stack me-2"></i>Status Pembayaran Kas
+                </div>
+                <div class="card-body">
+                    <div id="kas-list">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Profile Page -->
+    <div id="profile" class="page">
+        <div class="container mt-4">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-person-circle me-2"></i>Profil Pengguna
+                        </div>
+                        <div class="card-body">
+                            <form id="profile-form">
+                                <div class="mb-3">
+                                    <label for="profile-nim" class="form-label">NIM</label>
+                                    <input type="text" class="form-control" id="profile-nim" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="profile-name" class="form-label">Nama</label>
+                                    <input type="text" class="form-control" id="profile-name" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="profile-role" class="form-label">Role</label>
+                                    <input type="text" class="form-control" id="profile-role" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="current-password" class="form-label">Password Saat Ini</label>
+                                    <input type="password" class="form-control" id="current-password">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="new-password" class="form-label">Password Baru</label>
+                                    <input type="password" class="form-control" id="new-password">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirm-password" class="form-label">Konfirmasi Password Baru</label>
+                                    <input type="password" class="form-control" id="confirm-password">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Modals -->
+ 
+    <!-- Upload Material Modal -->
+    <div class="modal fade" id="uploadMaterialModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload Materi Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="upload-material-form">
+                        <div class="mb-3">
+                            <label for="material-title" class="form-label">Judul Materi</label>
+                            <input type="text" class="form-control" id="material-title" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="material-matkul" class="form-label">Mata Kuliah</label>
+                            <select class="form-select" id="material-matkul" required>
+                                <option value="">Pilih Mata Kuliah</option>
+                                <!-- Will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="material-file" class="form-label">File Materi</label>
+                            <input type="file" class="form-control" id="material-file" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="material-description" class="form-label">Deskripsi</label>
+                            <textarea class="form-control" id="material-description" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" onclick="uploadMaterial()">Upload</button>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Add Task Modal -->
+    <div class="modal fade" id="addTaskModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah Tugas Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="add-task-form">
+                        <div class="mb-3">
+                            <label for="task-title" class="form-label">Judul Tugas</label>
+                            <input type="text" class="form-control" id="task-title" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="task-matkul" class="form-label">Mata Kuliah</label>
+                            <select class="form-select" id="task-matkul" required>
+                                <option value="">Pilih Mata Kuliah</option>
+                                <!-- Will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="task-description" class="form-label">Deskripsi Tugas</label>
+                            <textarea class="form-control" id="task-description" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="task-deadline" class="form-label">Deadline</label>
+                            <input type="datetime-local" class="form-control" id="task-deadline" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="task-submission-link" class="form-label">Link Pengumpulan (Google Drive)</label>
+                            <input type="url" class="form-control" id="task-submission-link" placeholder="https://drive.google.com/drive/folders/...">
+                            <div class="form-text">Masukkan link Google Drive folder untuk pengumpulan tugas</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" onclick="addTask()">Tambah Tugas</button>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Manage Kas Modal -->
+    <div class="modal fade" id="manageKasModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Kelola Status Kas</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="kas-bulan" class="form-label">Bulan</label>
+                        <select class="form-select" id="kas-bulan" onchange="loadKasStatus()">
+                            <option value="1">Januari</option>
+                            <option value="2">Februari</option>
+                            <option value="3">Maret</option>
+                            <option value="4">April</option>
+                            <option value="5">Mei</option>
+                            <option value="6">Juni</option>
+                            <option value="7">Juli</option>
+                            <option value="8">Agustus</option>
+                            <option value="9">September</option>
+                            <option value="10">Oktober</option>
+                            <option value="11">November</option>
+                            <option value="12">Desember</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="kas-tahun" class="form-label">Tahun</label>
+                        <input type="number" class="form-control" id="kas-tahun" value="2023" onchange="loadKasStatus()">
+                    </div>
+                    <div id="kas-management-list">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" onclick="saveKasStatus()">Simpan Perubahan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // API endpoint
+        const API_URL = 'olah.php';
+ 
+        // Global data
+        let users = [];
+        let materials = [];
+        let tasks = [];
+        let kas = [];
+        let taskStatus = [];
+        let matakuliah = [];
+ 
+        // Current user state
+        let currentUser = null;
+ 
+        // DOM Elements
+        const loginPage = document.getElementById('login-page');
+        const dashboardPage = document.getElementById('dashboard');
+        const materiPage = document.getElementById('materi');
+        const tugasPage = document.getElementById('tugas');
+        const kasPage = document.getElementById('kas');
+        const profilePage = document.getElementById('profile');
+ 
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is already logged in
+            const savedUser = localStorage.getItem('simalas_currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showApp();
+            } else {
+                showLogin();
+            }
+ 
+            // Setup login form
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                login();
+            });
+ 
+            // Setup profile form
+            document.getElementById('profile-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateProfile();
+            });
+ 
+            // Set current month and year for kas modal
+            const now = new Date();
+            document.getElementById('kas-bulan').value = now.getMonth() + 1;
+            document.getElementById('kas-tahun').value = now.getFullYear();
+        });
+ 
+        // API call function
+        async function apiCall(action, data = {}) {
+            const formData = new FormData();
+            formData.append('action', action);
+ 
+            for (const key in data) {
+                formData.append(key, data[key]);
+            }
+ 
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+ 
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                console.error('API call error:', error);
+                return { success: false, message: 'Terjadi kesalahan koneksi' };
+            }
+        }
+ 
+        // Function to show login page
+        function showLogin() {
+            loginPage.classList.add('active');
+            dashboardPage.classList.remove('active');
+            materiPage.classList.remove('active');
+            tugasPage.classList.remove('active');
+            kasPage.classList.remove('active');
+            profilePage.classList.remove('active');
+        }
+ 
+        // Function to show the main app
+        async function showApp() {
+            loginPage.classList.remove('active');
+            showPage('dashboard');
+            updateUserInfo();
+            await loadInitialData();
+            updateDashboard();
+        }
+ 
+        // Function to load initial data
+        async function loadInitialData() {
+            try {
+                // Load all data in parallel
+                const [
+                    usersResponse,
+                    matakuliahResponse,
+                    tasksResponse,
+                    kasResponse,
+                    taskStatusResponse,
+                    materialsResponse
+                ] = await Promise.all([
+                    apiCall('getUsers'),
+                    apiCall('getMatakuliah'),
+                    apiCall('getTasks'),
+                    apiCall('getKas'),
+                    apiCall('getTaskStatus'),
+                    apiCall('getMaterials')
+                ]);
+ 
+                if (usersResponse.success) users = usersResponse.data;
+                if (matakuliahResponse.success) matakuliah = matakuliahResponse.data;
+                if (tasksResponse.success) tasks = tasksResponse.data;
+                if (kasResponse.success) kas = kasResponse.data;
+                if (taskStatusResponse.success) taskStatus = taskStatusResponse.data;
+                if (materialsResponse.success) materials = materialsResponse.data;
+ 
+                // Populate matakuliah dropdowns
+                populateMatakuliahDropdowns();
+            } catch (error) {
+                console.error('Error loading initial data:', error);
+                alert('Gagal memuat data awal');
+            }
+        }
+ 
+        // Function to show a specific page
+        function showPage(pageName) {
+            // Hide all pages
+            dashboardPage.classList.remove('active');
+            materiPage.classList.remove('active');
+            tugasPage.classList.remove('active');
+            kasPage.classList.remove('active');
+            profilePage.classList.remove('active');
+ 
+            // Show the requested page
+            document.getElementById(pageName).classList.add('active');
+ 
+            // Update page-specific content
+            if (pageName === 'dashboard') {
+                updateDashboard();
+            } else if (pageName === 'materi') {
+                updateMaterialsList();
+            } else if (pageName === 'tugas') {
+                updateTasksList();
+            } else if (pageName === 'kas') {
+                updateKasList();
+            } else if (pageName === 'profile') {
+                updateProfileForm();
+            }
+        }
+ 
+        // Function to handle login
+        async function login() {
+            const nim = document.getElementById('nim').value;
+            const password = document.getElementById('password').value;
+ 
+            const result = await apiCall('login', { nim, password });
+ 
+            if (result.success) {
+                currentUser = result.data;
+                localStorage.setItem('simalas_currentUser', JSON.stringify(currentUser));
+                showApp();
+            } else {
+                alert(result.message || 'Login gagal');
+            }
+        }
+ 
+        // Function to handle logout
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('simalas_currentUser');
+            showLogin();
+        }
+ 
+        // Function to update user info in the UI
+        function updateUserInfo() {
+            if (!currentUser) return;
+ 
+            document.getElementById('current-user-name').textContent = currentUser.name;
+            document.getElementById('user-greeting').textContent = currentUser.name;
+ 
+            // Show/hide buttons based on role
+            const isPJ = currentUser.role === 'pj';
+            const isKas = currentUser.role === 'kas';
+ 
+            document.getElementById('btn-upload-material').style.display = isPJ ? 'block' : 'none';
+            document.getElementById('btn-add-task').style.display = isPJ ? 'block' : 'none';
+            document.getElementById('btn-manage-kas').style.display = isKas ? 'block' : 'none';
+        }
+ 
+        // Function to update the dashboard
+        function updateDashboard() {
+            if (!currentUser) return;
+ 
+            // Update recent materials
+            const recentMaterialsContainer = document.getElementById('recent-materials');
+            recentMaterialsContainer.innerHTML = '';
+ 
+            const recentMaterials = materials.slice(-3).reverse();
+            if (recentMaterials.length === 0) {
+                recentMaterialsContainer.innerHTML = '<p class="text-muted">Tidak ada materi terbaru</p>';
+            } else {
+                recentMaterials.forEach(material => {
+                    const materialItem = document.createElement('div');
+                    materialItem.className = 'material-item';
+                    materialItem.innerHTML = `
+                        <h6>${material.title}</h6>
+                        <p class="mb-1 text-muted">${material.matkul} • ${formatDate(material.uploadDate)}</p>
+                    `;
+                    recentMaterialsContainer.appendChild(materialItem);
+                });
+            }
+ 
+            // Update upcoming tasks
+            const upcomingTasksContainer = document.getElementById('upcoming-tasks');
+            upcomingTasksContainer.innerHTML = '';
+ 
+            const now = new Date();
+            const upcomingTasks = tasks
+                .filter(task => {
+                    const deadline = new Date(task.deadline);
+                    return deadline > now;
+                })
+                .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+                .slice(0, 3);
+ 
+            if (upcomingTasks.length === 0) {
+                upcomingTasksContainer.innerHTML = '<p class="text-muted">Tidak ada tugas mendekati deadline</p>';
+            } else {
+                upcomingTasks.forEach(task => {
+                    const userTaskStatus = taskStatus.find(ts => 
+                        ts.nim === currentUser.nim && ts.taskId === task.id
+                    );
+ 
+                    const status = userTaskStatus ? userTaskStatus.status : 'belum';
+                    const statusClass = status === 'selesai' ? 'task-completed' : 
+                                      (isTaskSoon(task.deadline) ? 'task-soon' : '');
+ 
+                    const taskItem = document.createElement('div');
+                    taskItem.className = `task-item ${statusClass}`;
+                    taskItem.innerHTML = `
+                        <h6>${task.title}</h6>
+                        <p class="mb-1 text-muted">${task.matkul}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-${getDeadlineBadgeColor(task.deadline)} deadline-badge">
+                                ${formatDateTime(task.deadline)}
+                            </span>
+                            <span class="badge bg-${status === 'selesai' ? 'success' : 'warning'}">
+                                ${status === 'selesai' ? 'Selesai' : 'Belum'}
+                            </span>
+                        </div>
+                    `;
+                    upcomingTasksContainer.appendChild(taskItem);
+                });
+            }
+ 
+            // Update kas status
+            const kasStatusContainer = document.getElementById('kas-status');
+            kasStatusContainer.innerHTML = '';
+ 
+            const currentMonth = new Date().getMonth() + 1;
+            const currentYear = new Date().getFullYear();
+ 
+            const userKas = kas.find(k => 
+                k.nim === currentUser.nim && k.bulan === currentMonth && k.tahun === currentYear
+            );
+ 
+            const kasStatus = userKas ? userKas.status : 'belum';
+ 
+            kasStatusContainer.innerHTML = `
+                <div class="text-center">
+                    <h4 class="text-${kasStatus === 'lunas' ? 'success' : 'danger'}">${kasStatus === 'lunas' ? 'LUNAS' : 'BELUM BAYAR'}</h4>
+                    <p class="text-muted">Status pembayaran kas bulan ${getMonthName(currentMonth)} ${currentYear}</p>
+                </div>
+            `;
+ 
+            // Update statistics
+            const userTaskStatuses = taskStatus.filter(ts => ts.nim === currentUser.nim);
+            const completedTasks = userTaskStatuses.filter(ts => ts.status === 'selesai').length;
+            const pendingTasks = userTaskStatuses.filter(ts => ts.status === 'belum').length;
+ 
+            document.getElementById('completed-tasks-count').textContent = completedTasks;
+            document.getElementById('pending-tasks-count').textContent = pendingTasks;
+            document.getElementById('materials-count').textContent = materials.length;
+        }
+ 
+        // Function to update materials list
+        function updateMaterialsList() {
+            const materialsListContainer = document.getElementById('materials-list');
+            materialsListContainer.innerHTML = '';
+ 
+            if (materials.length === 0) {
+                materialsListContainer.innerHTML = '<p class="text-muted text-center py-4">Belum ada materi yang diupload</p>';
+                return;
+            }
+ 
+            materials.forEach(material => {
+                const materialCard = document.createElement('div');
+                materialCard.className = 'card mb-3';
+                materialCard.innerHTML = `
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="card-title">${material.title}</h5>
+                                <h6 class="card-subtitle mb-2 text-muted">${material.matkul}</h6>
+                                <p class="card-text">${material.description}</p>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        Diupload oleh: ${getUserName(material.uploadedBy)} • ${formatDate(material.uploadDate)}
+                                    </small>
+                                </p>
+                            </div>
+                            <button class="btn btn-outline-primary btn-sm" onclick="downloadMaterial(${material.id})">
+                                <i class="bi bi-download"></i> Download
+                            </button>
+                        </div>
+                    </div>
+                `;
+                materialsListContainer.appendChild(materialCard);
+            });
+        }
+ 
+        // Function to update tasks list
+        function updateTasksList() {
+            const tasksListContainer = document.getElementById('tasks-list');
+            tasksListContainer.innerHTML = '';
+ 
+            if (tasks.length === 0) {
+                tasksListContainer.innerHTML = '<p class="text-muted text-center py-4">Belum ada tugas</p>';
+                return;
+            }
+ 
+            tasks.forEach(task => {
+                const userTaskStatus = taskStatus.find(ts => 
+                    ts.nim === currentUser.nim && ts.taskId === task.id
+                );
+ 
+                const status = userTaskStatus ? userTaskStatus.status : 'belum';
+                const isOverdue = isTaskOverdue(task.deadline);
+                const isSoon = isTaskSoon(task.deadline);
+ 
+                let statusClass = '';
+                if (status === 'selesai') {
+                    statusClass = 'task-completed';
+                } else if (isOverdue) {
+                    statusClass = 'task-overdue';
+                } else if (isSoon) {
+                    statusClass = 'task-soon';
+                }
+ 
+                const taskCard = document.createElement('div');
+                taskCard.className = `card mb-3 ${statusClass}`;
+ 
+                // Create submission link HTML if available
+                let submissionLinkHtml = '';
+                if (task.submissionLink) {
+                    submissionLinkHtml = `
+                        <div class="mt-2">
+                            <strong>Link Pengumpulan:</strong>
+                            <a href="${task.submissionLink}" target="_blank" class="submission-link d-block">
+                                ${task.submissionLink}
+                            </a>
+                        </div>
+                    `;
+                }
+ 
+                taskCard.innerHTML = `
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h5 class="card-title">${task.title}</h5>
+                                <h6 class="card-subtitle mb-2 text-muted">${task.matkul}</h6>
+                                <p class="card-text">${task.description}</p>
+                                ${submissionLinkHtml}
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        Dibuat oleh: ${getUserName(task.createdBy)} • Deadline: ${formatDateTime(task.deadline)}
+                                    </small>
+                                </p>
+                            </div>
+                            <div class="d-flex flex-column align-items-end">
+                                <span class="badge bg-${getDeadlineBadgeColor(task.deadline)} mb-2">
+                                    ${isOverdue ? 'TERLAMBAT' : (isSoon ? 'SEGERA' : formatDateTime(task.deadline))}
+                                </span>
+                                ${currentUser.role === 'mahasiswa' ? `
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" 
+                                            ${status === 'selesai' ? 'checked' : ''} 
+                                            onchange="toggleTaskStatus(${task.id}, this.checked)">
+                                        <label class="form-check-label">Selesai</label>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                tasksListContainer.appendChild(taskCard);
+            });
+        }
+ 
+        // Function to update kas list
+        function updateKasList() {
+            const kasListContainer = document.getElementById('kas-list');
+            kasListContainer.innerHTML = '';
+ 
+            const currentMonth = new Date().getMonth() + 1;
+            const currentYear = new Date().getFullYear();
+ 
+            const currentKas = kas.filter(k => k.bulan === currentMonth && k.tahun === currentYear);
+ 
+            if (currentKas.length === 0) {
+                kasListContainer.innerHTML = '<p class="text-muted text-center py-4">Belum ada data kas untuk bulan ini</p>';
+                return;
+            }
+ 
+            // Count status
+            const lunasCount = currentKas.filter(k => k.status === 'lunas').length;
+            const belumCount = currentKas.filter(k => k.status === 'belum').length;
+            const totalCount = currentKas.length;
+ 
+            kasListContainer.innerHTML = `
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card bg-success text-white text-center">
+                            <div class="card-body py-3">
+                                <h4>${lunasCount}</h4>
+                                <p class="mb-0">Sudah Bayar</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-danger text-white text-center">
+                            <div class="card-body py-3">
+                                <h4>${belumCount}</h4>
+                                <p class="mb-0">Belum Bayar</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-primary text-white text-center">
+                            <div class="card-body py-3">
+                                <h4>${totalCount}</h4>
+                                <p class="mb-0">Total Mahasiswa</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+ 
+            // Create table for kas status
+            const table = document.createElement('table');
+            table.className = 'table table-striped';
+            table.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>NIM</th>
+                        <th>Nama</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${currentKas.map(k => {
+                        const user = users.find(u => u.nim === k.nim);
+                        return `
+                            <tr>
+                                <td>${k.nim}</td>
+                                <td>${user ? user.name : 'Unknown'}</td>
+                                <td>
+                                    <span class="badge bg-${k.status === 'lunas' ? 'success' : 'danger'}">
+                                        ${k.status === 'lunas' ? 'LUNAS' : 'BELUM'}
+                                    </span>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            `;
+            kasListContainer.appendChild(table);
+        }
+ 
+        // Function to update profile form
+        function updateProfileForm() {
+            if (!currentUser) return;
+ 
+            document.getElementById('profile-nim').value = currentUser.nim;
+            document.getElementById('profile-name').value = currentUser.name;
+ 
+            let roleText = 'Mahasiswa';
+            if (currentUser.role === 'pj') roleText = 'Koordinator PJ';
+            if (currentUser.role === 'kas') roleText = 'Koordinator Kas';
+ 
+            document.getElementById('profile-role').value = roleText;
+        }
+ 
+        // Function to populate matakuliah dropdowns
+        function populateMatakuliahDropdowns() {
+            const materialMatkul = document.getElementById('material-matkul');
+            const taskMatkul = document.getElementById('task-matkul');
+ 
+            materialMatkul.innerHTML = '<option value="">Pilih Mata Kuliah</option>';
+            taskMatkul.innerHTML = '<option value="">Pilih Mata Kuliah</option>';
+ 
+            matakuliah.forEach(matkul => {
+                materialMatkul.innerHTML += `<option value="${matkul.nama}">${matkul.nama}</option>`;
+                taskMatkul.innerHTML += `<option value="${matkul.nama}">${matkul.nama}</option>`;
+            });
+        }
+ 
+        // Function to upload material
+        async function uploadMaterial() {
+            const title = document.getElementById('material-title').value;
+            const matkul = document.getElementById('material-matkul').value;
+            const description = document.getElementById('material-description').value;
+ 
+            if (!title || !matkul) {
+                alert('Judul dan mata kuliah harus diisi!');
+                return;
+            }
+ 
+            const result = await apiCall('addMaterial', {
+                title,
+                matkul,
+                description,
+                uploadedBy: currentUser.nim
+            });
+ 
+            if (result.success) {
+                materials.push(result.data);
+ 
+                // Close modal and reset form
+                const modal = bootstrap.Modal.getInstance(document.getElementById('uploadMaterialModal'));
+                modal.hide();
+                document.getElementById('upload-material-form').reset();
+ 
+                // Update materials list
+                updateMaterialsList();
+                updateDashboard();
+ 
+                alert('Materi berhasil diupload!');
+            } else {
+                alert(result.message || 'Gagal upload materi');
+            }
+        }
+ 
+        // Function to add task
+        async function addTask() {
+            const title = document.getElementById('task-title').value;
+            const matkul = document.getElementById('task-matkul').value;
+            const description = document.getElementById('task-description').value;
+            const deadline = document.getElementById('task-deadline').value;
+            const submissionLink = document.getElementById('task-submission-link').value;
+ 
+            if (!title || !matkul || !deadline) {
+                alert('Judul, mata kuliah, dan deadline harus diisi!');
+                return;
+            }
+ 
+            const result = await apiCall('addTask', {
+                title,
+                matkul,
+                description,
+                deadline,
+                submissionLink,
+                createdBy: currentUser.nim
+            });
+ 
+            if (result.success) {
+                tasks.push(result.data);
+ 
+                // Close modal and reset form
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addTaskModal'));
+                modal.hide();
+                document.getElementById('add-task-form').reset();
+ 
+                // Update tasks list
+                updateTasksList();
+                updateDashboard();
+ 
+                alert('Tugas berhasil ditambahkan!');
+            } else {
+                alert(result.message || 'Gagal menambahkan tugas');
+            }
+        }
+ 
+        // Function to toggle task status
+        async function toggleTaskStatus(taskId, isCompleted) {
+            const status = isCompleted ? 'selesai' : 'belum';
+ 
+            const result = await apiCall('updateTaskStatus', {
+                nim: currentUser.nim,
+                taskId,
+                status
+            });
+ 
+            if (result.success) {
+                // Update local taskStatus
+                const existingIndex = taskStatus.findIndex(ts => 
+                    ts.nim === currentUser.nim && ts.taskId === taskId
+                );
+ 
+                if (existingIndex !== -1) {
+                    taskStatus[existingIndex].status = status;
+                } else {
+                    taskStatus.push({
+                        nim: currentUser.nim,
+                        taskId,
+                        status
+                    });
+                }
+ 
+                updateDashboard();
+            } else {
+                alert(result.message || 'Gagal memperbarui status tugas');
+            }
+        }
+ 
+        // Function to load kas status for management
+        async function loadKasStatus() {
+            const bulan = parseInt(document.getElementById('kas-bulan').value);
+            const tahun = parseInt(document.getElementById('kas-tahun').value);
+ 
+            const kasManagementList = document.getElementById('kas-management-list');
+            kasManagementList.innerHTML = '';
+ 
+            // Filter kas for current month and year
+            const currentKas = kas.filter(k => k.bulan === bulan && k.tahun === tahun);
+ 
+            users.forEach(user => {
+                if (user.role === 'mahasiswa') {
+                    const userKas = currentKas.find(k => k.nim === user.nim);
+                    const status = userKas ? userKas.status : 'belum';
+ 
+                    const kasItem = document.createElement('div');
+                    kasItem.className = 'form-check form-switch mb-3';
+                    kasItem.innerHTML = `
+                        <input class="form-check-input" type="checkbox" 
+                            id="kas-${user.nim}" 
+                            ${status === 'lunas' ? 'checked' : ''}
+                            data-nim="${user.nim}">
+                        <label class="form-check-label" for="kas-${user.nim}">
+                            ${user.nim} - ${user.name}
+                        </label>
+                    `;
+                    kasManagementList.appendChild(kasItem);
+                }
+            });
+        }
+ 
+        // Function to save kas status
+        async function saveKasStatus() {
+            const bulan = parseInt(document.getElementById('kas-bulan').value);
+            const tahun = parseInt(document.getElementById('kas-tahun').value);
+ 
+            const checkboxes = document.querySelectorAll('#kas-management-list input[type="checkbox"]');
+ 
+            // Update kas data
+            const updatedKas = kas.filter(k => !(k.bulan === bulan && k.tahun === tahun));
+ 
+            checkboxes.forEach(checkbox => {
+                const nim = checkbox.getAttribute('data-nim');
+                const status = checkbox.checked ? 'lunas' : 'belum';
+ 
+                updatedKas.push({
+                    nim,
+                    bulan,
+                    tahun,
+                    status
+                });
+            });
+ 
+            const result = await apiCall('updateKas', {
+                kasData: JSON.stringify(updatedKas)
+            });
+ 
+            if (result.success) {
+                kas = updatedKas;
+ 
+                // Close modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('manageKasModal'));
+                modal.hide();
+ 
+                // Update kas list
+                updateKasList();
+                updateDashboard();
+ 
+                alert('Status kas berhasil disimpan!');
+            } else {
+                alert(result.message || 'Gagal menyimpan status kas');
+            }
+        }
+ 
+        // Function to update profile
+        async function updateProfile() {
+            const name = document.getElementById('profile-name').value;
+            const currentPassword = document.getElementById('current-password').value;
+            const newPassword = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+ 
+            // Update name
+            if (name !== currentUser.name) {
+                const result = await apiCall('updateUser', {
+                    nim: currentUser.nim,
+                    name
+                });
+ 
+                if (result.success) {
+                    currentUser.name = name;
+                    localStorage.setItem('simalas_currentUser', JSON.stringify(currentUser));
+                    updateUserInfo();
+                } else {
+                    alert(result.message || 'Gagal memperbarui profil');
+                    return;
+                }
+            }
+ 
+            // Update password if provided
+            if (newPassword) {
+                if (newPassword !== confirmPassword) {
+                    alert('Konfirmasi password baru tidak cocok!');
+                    return;
+                }
+ 
+                const result = await apiCall('updatePassword', {
+                    nim: currentUser.nim,
+                    currentPassword,
+                    newPassword
+                });
+ 
+                if (result.success) {
+                    // Clear password fields
+                    document.getElementById('current-password').value = '';
+                    document.getElementById('new-password').value = '';
+                    document.getElementById('confirm-password').value = '';
+                } else {
+                    alert(result.message || 'Gagal mengubah password');
+                    return;
+                }
+            }
+ 
+            alert('Profil berhasil diperbarui!');
+        }
+ 
+        // Function to download material (simulated)
+        function downloadMaterial(materialId) {
+            const material = materials.find(m => m.id === materialId);
+            if (material) {
+                alert(`Mengunduh: ${material.title}`);
+                // In a real app, this would trigger an actual download
+            }
+        }
+ 
+        // Helper functions
+ 
+        function getUserName(nim) {
+            const user = users.find(u => u.nim === nim);
+            return user ? user.name : 'Unknown';
+        }
+ 
+        function formatDate(dateString) {
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+ 
+        function formatDateTime(dateTimeString) {
+            const options = { 
+                day: 'numeric', 
+                month: 'short', 
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            return new Date(dateTimeString).toLocaleDateString('id-ID', options);
+        }
+ 
+        function isTaskOverdue(deadline) {
+            return new Date(deadline) < new Date();
+        }
+ 
+        function isTaskSoon(deadline) {
+            const now = new Date();
+            const deadlineDate = new Date(deadline);
+            const diffTime = deadlineDate - now;
+            const diffDays = diffTime / (1000 * 60 * 60 * 24);
+            return diffDays <= 2 && diffDays > 0;
+        }
+ 
+        function getDeadlineBadgeColor(deadline) {
+            if (isTaskOverdue(deadline)) return 'danger';
+            if (isTaskSoon(deadline)) return 'warning';
+            return 'secondary';
+        }
+ 
+        function getMonthName(month) {
+            const months = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            return months[month - 1];
+        }
+    </script>
+</body>
+</html>

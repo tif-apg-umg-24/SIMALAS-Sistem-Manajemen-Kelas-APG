@@ -1,0 +1,29 @@
+[
+    {
+        "id": 1,
+        "title": "Pengantar Sistem Informasi",
+        "matkul": "Sistem Informasi",
+        "description": "Materi pengantar tentang sistem informasi",
+        "file": "pengantar-si.pdf",
+        "uploadedBy": "240602010",
+        "uploadDate": "2023-05-10"
+    },
+    {
+        "id": 2,
+        "title": "Konsep Basis Data",
+        "matkul": "Basis Data",
+        "description": "Pengenalan konsep basis data relasional",
+        "file": "konsep-bd.pdf",
+        "uploadedBy": "240602010",
+        "uploadDate": "2023-05-15"
+    },
+    {
+        "id": 3,
+        "title": "pppp",
+        "matkul": "Basis Data",
+        "description": "",
+        "file": "new-material.pdf",
+        "uploadedBy": "240602010",
+        "uploadDate": "2025-10-17"
+    }
+]

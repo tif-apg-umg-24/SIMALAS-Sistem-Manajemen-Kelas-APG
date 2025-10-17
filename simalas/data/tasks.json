@@ -1,0 +1,29 @@
+[
+    {
+        "id": 1,
+        "title": "Tugas 1 - ERD",
+        "matkul": "Basis Data",
+        "description": "Buat diagram ERD untuk sistem perpustakaan",
+        "deadline": "2023-06-10T23:59",
+        "createdBy": "240602010",
+        "submissionLink": "https:\/\/drive.google.com\/drive\/folders\/1ABC123def456"
+    },
+    {
+        "id": 2,
+        "title": "Makalah Sistem Informasi",
+        "matkul": "Sistem Informasi",
+        "description": "Analisis sistem informasi pada perusahaan",
+        "deadline": "2023-06-15T23:59",
+        "createdBy": "240602010",
+        "submissionLink": "https:\/\/drive.google.com\/drive\/folders\/2XYZ789uvw012"
+    },
+    {
+        "id": 3,
+        "title": "BASIS DATA",
+        "matkul": "Pemrograman Web",
+        "description": "",
+        "deadline": "2025-10-18T08:37",
+        "createdBy": "240602010",
+        "submissionLink": ""
+    }
+]
